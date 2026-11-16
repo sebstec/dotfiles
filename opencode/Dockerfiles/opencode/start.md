@@ -9,6 +9,25 @@ OpenCode v2 treats `/etc/opencode` as managed configuration with the highest pre
 - A workspace must not try to override conflicting `/etc/opencode` keys. Keep workspace additions additive.
 - Mount `/code/.opencode` only for workspace-specific agents, commands, or skills. Do not mount the global config there.
 
+## persistent state
+
+Each run command has its own volume pair, named after its container:
+
+```
+ocoderaw-data      ocoderaw-config
+ocodeproject-data  ocodeproject-config
+```
+
+The `*-data` volume is mounted at `/home/ubuntu/.local/share/opencode`.
+It holds the SQLite database (`opencode.db`) with sessions, messages, and provider credentials, plus logs.
+That is what makes conversations resumable after a container restart.
+
+The `*-config` volume is mounted at `/home/ubuntu/.config/opencode`.
+It keeps TUI preferences (`cli.json`) and service settings (`service.json`).
+It does not affect managed configuration: `/etc/opencode` still has the highest precedence.
+
+Do not mount `~/.local/state/opencode`. Its `service.json` registers the running server (PID and socket) and must be recreated per container.
+
 ## isolated from host
 
 ```
@@ -22,6 +41,8 @@ docker run -it \
             --device /dev/dri \
             --name ocoderaw \
             -v ~/setup/dotfiles/opencode/opencode:/etc/opencode:ro \
+            -v ocoderaw-data:/home/ubuntu/.local/share/opencode \
+            -v ocoderaw-config:/home/ubuntu/.config/opencode \
             ocode
 ```
 
@@ -52,8 +73,10 @@ docker run -it \
             --device /dev/dri \
             --name ocodeproject \
             -v ~/setup/dotfiles/opencode/opencode:/etc/opencode:ro \
+            -v ocodeproject-data:/home/ubuntu/.local/share/opencode \
+            -v ocodeproject-config:/home/ubuntu/.config/opencode \
             -v $PATH_TO_WORKSPACE_AGENTS.md:/code/AGENTS.md:ro \
-            -v $PATH_TO_WORKSPACE/opencode.json:/code/opencode.json:ro" \
+            -v $PATH_TO_WORKSPACE/opencode.json:/code/opencode.json:ro \
             -v $PATH_TO_WORKSPACE_API:/code/api \
             -v $PATH_TO_WORKSPACE_FE:/code/frontend \
             ocode
@@ -68,6 +91,8 @@ docker run -it \
             --device /dev/dri \
             --name ocodedotfiles \
             -v ~/setup/dotfiles/opencode/opencode:/etc/opencode:ro \
+            -v ocodedotfiles-data:/home/ubuntu/.local/share/opencode \
+            -v ocodedotfiles-config:/home/ubuntu/.config/opencode \
             -v ~/setup/dotfiles:/code/dotfiles \
             ocode
 

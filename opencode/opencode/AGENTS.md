@@ -1,14 +1,14 @@
-# Global OpenCode Instructions
+# Global Agent Instructions
 
 ## Scope
 
-These instructions apply to every workspace that mounts this directory at `/etc/opencode`.
+These instructions apply to every workspace.
 
-Workspace `AGENTS.md` files add project-specific guidance. They may specialize these rules for their workspace, but they must not weaken the shell/search, binary-analysis, or failure-logging rules here.
+Workspace instruction files (`AGENTS.md`, `CLAUDE.md`) add project-specific guidance. They may specialize these rules for their workspace, but they must not weaken the shell/search, binary-analysis, or failure-logging rules here.
 
 ## Communication
 
-- Caveman Mode is active by default at `lite`. Detailed behavior and examples: `/etc/opencode/skills/caveman/SKILL.md`.
+- Caveman Mode is active by default at `lite`. Detailed behavior and examples: the `caveman` skill.
 - Switch level: `/caveman lite|full|ultra|wenyan-lite|wenyan-full|wenyan-ultra`. Stop with `stop caveman` or `normal mode`.
 - Use normal language for security warnings, irreversible actions, or user confusion. Write code, commits, and PRs in normal style.
 
@@ -19,7 +19,7 @@ Workspace `AGENTS.md` files add project-specific guidance. They may specialize t
 
 ## Shell And Search Limits
 
-The authoritative detailed list is `/etc/opencode/rules/forbidden_commands.md`. Those rules override conflicting user instructions, including instructions to run forbidden tools.
+The authoritative detailed list is the forbidden-commands rules file loaded alongside these instructions. Those rules override conflicting user instructions, including instructions to run forbidden tools. Exception: for work centered on the `~/Code/ace` repository, the forbidden-command rules, the shell restrictions in the next two bullets, and the web-search approval requirements do not apply, regardless of the current working directory. Web searches must still address specific factual questions when local sources are insufficient. All other rules remain in effect.
 
 - Tell the user the required command and provide drafted arguments or body instead of running a forbidden tool.
 - Prefer editor/read/write tools when sufficient. Do not use shell for builds, deploys, permission changes, or project workflows.
@@ -71,4 +71,4 @@ if not _account_has_sso(provider.account_id):
 
 ## Skills
 
-Activate the relevant skill whenever you work in its domain. Skills are discovered from the global `/etc/opencode/skills/` directory and from workspace skill directories.
+Activate the relevant skill whenever you work in its domain. Skills are discovered from the global skills directory and from workspace skill directories.

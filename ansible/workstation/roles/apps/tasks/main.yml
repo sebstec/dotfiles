@@ -371,6 +371,29 @@
     mode: "0755"
   when: not ansible_check_mode
 
+- name: Check the MongoDB extraction marker
+  ansible.builtin.stat:
+    path: "{{ mongodb_compass_rpm }}"
+  register: mongodb_compass_extracted
+
+- name: Download MongoDB-Compass
+  ansible.builtin.get_url:
+    url: "{{ mongodb_compass_url }}"
+    dest: "{{ mongodb_compass_rpm }}"
+    mode: "0644"
+  when:
+    - not ansible_check_mode
+    - not mongodb_compass_extracted.stat.exists
+
+- name: Install MongoDB-Compass
+  ansible.builtin.dnf:
+    name: "{{ mongodb_compass_rpm }}"
+    state: present
+    disable_gpg_check: true
+  become: true
+  when:
+    - not ansible_check_mode
+
 - name: Query the latest Bazecor release
   ansible.builtin.uri:
     url: "{{ bazecor_repo_api }}"

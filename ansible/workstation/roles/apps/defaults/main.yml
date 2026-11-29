@@ -73,6 +73,10 @@ brave_policies:
   BraveRewardsDisabled: true
   BraveWalletDisabled: true
 
+mongodb_compass_version: "1.53.3"
+mongodb_compass_url: "https://downloads.mongodb.com/compass/mongodb-compass-{{ mongodb_compass_version }}.x86_64.rpm"
+mongodb_compass_rpm: "{{ apps_download_dir }}/mongodb-compass-{{ mongodb_compass_version }}.x86_64.rpm"
+
 protonvpn_release_version: "1.0.5-1"
 protonvpn_release_url: "https://repo.protonvpn.com/fedora-{{ ansible_facts['distribution_major_version'] }}-stable/protonvpn-stable-release/protonvpn-stable-release-{{ protonvpn_release_version }}.noarch.rpm"
 protonvpn_release_rpm: "{{ apps_download_dir }}/protonvpn-stable-release-{{ protonvpn_release_version }}.noarch.rpm"

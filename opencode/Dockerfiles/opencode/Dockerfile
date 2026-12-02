@@ -90,6 +90,16 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 RUN npx --yes --package="playwright@1.63.0" \
     playwright install-deps chromium \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+# 4.1. Install MongoDB shell
+RUN install -d -m 0755 /etc/apt/keyrings \
+    && curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc \
+        | gpg --dearmor -o /etc/apt/keyrings/mongodb-server-8.0.gpg \
+    && echo "deb [ arch=amd64,arm64 signed-by=/etc/apt/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" \
+        > /etc/apt/sources.list.d/mongodb-org-8.0.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends mongodb-mongosh \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # 7. Make sure permissions are correct
 RUN mkdir -p /code && chown -R ubuntu:ubuntu /code
 RUN mkdir -p "$PLAYWRIGHT_BROWSERS_PATH" \
@@ -118,7 +128,7 @@ RUN npx --yes --package="playwright@1.63.0" \
     playwright install chromium
 
 # opencode CLI
-RUN curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.3.0
+RUN curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.4.2
 
 ENTRYPOINT ["bash", "-c", "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc && source ~/.bashrc && exec \"$@\"", "--"]
 CMD ["bash"]

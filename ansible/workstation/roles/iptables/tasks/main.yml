@@ -61,7 +61,7 @@
   ansible.builtin.systemd_service:
     name: "{{ item }}"
     enabled: true
-    state: stopped
+    # state: stopped
   loop:
     - "{{ iptables_service }}"
     - "{{ ip6tables_service }}"
@@ -186,15 +186,6 @@
   failed_when: false
   check_mode: false
 
-- name: Require the iptables services to remain stopped
-  ansible.builtin.assert:
-    that:
-      - (item.stdout | trim) != "active"
-    fail_msg: "{{ item.item }} is active; the role must not apply the rules now."
-  loop: "{{ iptables_service_active.results }}"
-  loop_control:
-    label: "{{ item.item }}"
-
 - name: Read the firewalld enabled state
   ansible.builtin.command:
     argv:
@@ -213,17 +204,26 @@
     fail_msg: "firewalld is not masked."
 
 - name: Show the activation instructions
-  ansible.builtin.pause:
-    prompt: |
-      The iptables rules are saved but NOT applied.
-      They will be applied at the next boot.
-      firewalld is masked but still running.
-      Docker was NOT restarted.
-
-      To apply now, manually:
-        sudo systemctl stop docker
-        sudo systemctl start iptables ip6tables
-        sudo systemctl start docker
-
-      Press Enter to finish.
-  when: not ansible_check_mode
+  ansible.builtin.debug:
+    msg: "{{ activation_lines }}"
+  run_once: true
+  vars:
+    iptables_active_units: >-
+      {{ iptables_service_active.results
+         | selectattr('stdout', 'match', '^\s*active\s*$')
+         | map(attribute='item')
+         | list }}
+    activation_lines:
+      - "The iptables rules are saved and enabled for the next boot, but NOT loaded by this role."
+      - "Current state: {% for r in iptables_service_active.results %}{{ r.item }}={{ (r.stdout | trim) or 'unknown' }}{{ ', ' if not loop.last else '' }}{% endfor %}"
+      - >-
+        {{ 'WARNING: ' ~ (iptables_active_units | join(', ')) ~ ' already running; the live rules are the OLD ones until restarted.'
+           if iptables_active_units | length > 0
+           else 'The iptables services are not running, so no rules are loaded yet.' }}
+      - "firewalld and nftables are masked (effective at next boot); a running firewalld was not stopped."
+      - "Docker was NOT restarted."
+      - ""
+      - "To apply now, run manually:"
+      - "  sudo systemctl stop docker"
+      - "  sudo systemctl restart {{ iptables_service }} {{ ip6tables_service }}"
+      - "  sudo systemctl start docker"

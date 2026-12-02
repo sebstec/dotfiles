@@ -4,7 +4,9 @@
 :OUTPUT ACCEPT [0:0]
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+{% if iptables_ssh_allow_sources is not none %}
 {% for source in iptables_ssh_allow_sources %}
 -A INPUT -s {{ source }} -p tcp --dport 22 -j ACCEPT
 {% endfor %}
+{% endif %}
 COMMIT
